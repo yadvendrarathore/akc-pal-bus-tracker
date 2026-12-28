@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | College Bus Tracker</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <a href="index.html" class="header-brand">
+      <span class="logo">&#128652;</span>
+      <div>
+        <h1>Admin Panel</h1>
+        <p>Manage Buses, Routes &amp; Stops</p>
+      </div>
+    </a>
+    <a href="index.html" class="header-link">Home</a>
+  </header>
+
+  <main class="container">
+    <div id="modeBanner" class="mode-banner">Loading...</div>
+
+    <!-- Admin Login -->
+    <section id="adminLoginCard" class="card auth-card">
+      <h2 style="font-size:1.3rem; color:var(--primary-dark); margin-bottom:6px;">Admin Login</h2>
+      <p class="bus-item-sub" style="margin-bottom:16px;">
+        Add, edit, or delete buses, route names, and ordered stops.
+      </p>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" placeholder="Enter admin password" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Login</button>
+        <div id="adminLoginError" class="error-msg"></div>
+      </form>
+          </section>
+
+    <!-- Admin Dashboard -->
+    <section id="adminDashboard" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+          <h2 id="formTitle" style="font-size:1.15rem; color:var(--primary-dark);">Add New Bus Route</h2>
+          <button id="adminLogoutBtn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+
+        <form id="busForm">
+          <input type="hidden" id="editBusId" />
+          <div class="form-group">
+            <label for="busNumber">Bus Number</label>
+            <input type="text" id="busNumber" placeholder="e.g. Bus 21" required />
+          </div>
+          <div class="form-group">
+            <label for="routeName">Route Name</label>
+            <input type="text" id="routeName" placeholder="e.g. RADHANAGARI" required />
+          </div>
+          <div class="form-group">
+            <label for="stopsInput">Stops (in order, comma-separated)</label>
+            <textarea id="stopsInput" rows="3" placeholder="Stop 1, Stop 2, Stop 3, Gargoti" required></textarea>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary">Save Bus Route</button>
+            <button type="button" id="cancelEditBtn" class="btn btn-outline" style="display:none;">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1.05rem; color:var(--primary-dark); margin-bottom:12px;">All Bus Routes</h3>
+        <div id="adminBusList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    College Bus Tracking System &bull; Admin Management
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script src="js/data.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

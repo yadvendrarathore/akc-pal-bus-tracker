@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Live Tracker | College Bus Tracker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <a href="index.html" class="header-brand">
+      <span class="logo">&#128652;</span>
+      <div>
+        <h1>Student Tracker</h1>
+        <p>Live Bus Map &amp; Route Stops</p>
+      </div>
+    </a>
+    <a href="index.html" class="header-link">Home</a>
+  </header>
+
+  <main class="container">
+    <div id="modeBanner" class="mode-banner">Loading...</div>
+
+    <div class="tracker-layout">
+      <!-- Left Column: Search & Bus List -->
+      <aside class="card">
+        <label for="stopSearch">Search by stop name or bus number</label>
+        <div class="search-box">
+          <span class="search-icon">&#128269;</span>
+          <input
+            type="text"
+            id="stopSearch"
+            placeholder="e.g. Radhanagari, Mudal, Bus 2..."
+            autocomplete="off"
+          />
+        </div>
+        <div id="busList" class="bus-list"></div>
+      </aside>
+
+      <!-- Right Column: Live Map & Stops -->
+      <section>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <h2 id="selectedBusTitle" style="font-size:1.15rem; color:var(--primary-dark);">Select a bus</h2>
+            <span id="selectedBusStatus" class="badge badge-stopped">Not Started</span>
+          </div>
+
+          <div id="studentMap" class="map-container"></div>
+
+          <div id="notStartedBox" class="not-started-box" style="display:none;">
+            Bus has not started yet
+          </div>
+
+          <div class="info-grid">
+            <div class="info-box">
+              <span class="label">Last Updated</span>
+              <span id="infoUpdated" class="value">—</span>
+            </div>
+            <div class="info-box">
+              <span class="label">Nearest Stop</span>
+              <span id="infoNearest" class="value">—</span>
+            </div>
+            <div class="info-box">
+              <span class="label">Approx. Distance</span>
+              <span id="infoDistance" class="value">—</span>
+            </div>
+            <div class="info-box">
+              <span class="label">Approx. ETA</span>
+              <span id="infoEta" class="value">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.02rem; color:var(--primary-dark);">Route Stops (in order)</h3>
+          <p id="stopHint" class="bus-item-sub" style="margin-top:2px;">
+            Tap any stop below to check approximate distance/ETA.
+          </p>
+          <ul id="stopsList" class="stops-list"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    Auto-updates live without refreshing &bull; <a href="driver.html">Driver Login</a>
+  </footer>
+
+  <!-- Leaflet JS (free, no API key) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Firebase Compat SDK (only activates once you paste keys in js/firebase-config.js) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script src="js/data.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>

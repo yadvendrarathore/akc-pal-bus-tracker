@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+*.backup.*
+data/store.backup.json
+server.backup.js
+js/firebase-config.js
+*.log

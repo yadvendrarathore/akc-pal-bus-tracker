@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AKC PAL BUS TRACKER — Auth & Management Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f4f7fb; color: #102a43; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .card { background: #fff; border: 1px solid #d9e2ec; border-radius: 12px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(16,42,67,0.05); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn { padding: 10px 16px; border-radius: 8px; border: 1px solid #bcccdc; background: #fff; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: #1565c0; color: #fff; border-color: #1565c0; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #bcccdc; border-radius: 8px; font-size: 0.95rem; }
+    button.btn { padding: 10px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; background: #1565c0; color: #fff; margin-top: 10px; }
+    button.btn.sec { background: #e3f2fd; color: #0d47a1; }
+    button.btn.warn { background: #ef6c00; color: #fff; }
+    button.btn.ok { background: #1b8a4b; color: #fff; }
+    button.btn.danger { background: #c62828; color: #fff; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge.connected { background: #e6f6ec; color: #1b8a4b; }
+    .badge.weak_signal { background: #fff4e5; color: #b76e00; }
+    .badge.connection_lost { background: #ffebee; color: #c62828; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; max-height: 280px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1 style="margin:0; font-size:1.4rem; color:#0d47a1;">AKC PAL BUS TRACKER</h1>
+        <small style="color:#52606d;">Student OTP, Driver OTP, Delay Control &amp; Transport Head Portal (DEMO data ready)</small>
+      </div>
+      <a href="/" style="text-decoration:none; color:#1565c0; font-weight:600;">&larr; Back to Live Map</a>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('student', this)">Student OTP</button>
+      <button class="tab-btn" onclick="showTab('driver', this)">Driver OTP &amp; Delay</button>
+      <button class="tab-btn" onclick="showTab('admin', this)">Transport Head</button>
+    </div>
+
+    <!-- STUDENT TAB -->
+    <section id="tab-student" class="card">
+      <h2 style="margin-top:0;">Student Verification &amp; Assigned Bus</h2>
+      <p style="font-size:0.86rem; color:#52606d;">DEMO Students: <code>9900000001</code> or <code>9900000002</code></p>
+      <div class="grid2">
+        <div>
+          <label>Registered Mobile Number</label>
+          <input id="stuMobile" value="9900000001" placeholder="10-digit mobile" />
+          <button class="btn" onclick="requestStudentOtp()">Request OTP</button>
+        </div>
+        <div>
+          <label>Enter OTP</label>
+          <input id="stuOtp" placeholder="6-digit OTP" />
+          <button class="btn ok" onclick="verifyStudentOtp()">Verify &amp; Track My Bus</button>
+        </div>
+      </div>
+      <div id="stuResult" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- DRIVER TAB -->
+    <section id="tab-driver" class="card hidden">
+      <h2 style="margin-top:0;">Driver OTP Login, Journey &amp; Delay Reporting</h2>
+      <p style="font-size:0.86rem; color:#52606d;">DEMO Driver: <code>9800000001</code></p>
+      <div class="grid2">
+        <div>
+          <label>Driver Mobile Number</label>
+          <input id="drvMobile" value="9800000001" placeholder="10-digit mobile" />
+          <button class="btn" onclick="requestDriverOtp()">Request OTP</button>
+        </div>
+        <div>
+          <label>Enter OTP</label>
+          <input id="drvOtp" placeholder="6-digit OTP" />
+          <button class="btn ok" onclick="verifyDriverOtp()">Verify Driver</button>
+        </div>
+      </div>
+
+      <div id="drvControls" class="hidden" style="margin-top:18px; border-top:1px solid #d9e2ec; padding-top:14px;">
+        <label>Select Bus</label>
+        <select id="drvBusSelect"></select>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn ok" onclick="driverStartJourney()">Start Journey</button>
+          <button class="btn danger" onclick="driverStopJourney()">Stop Journey</button>
+        </div>
+
+        <label style="margin-top:16px;">Report Status &amp; Delay</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn ok" onclick="driverSetDelay('on_route', 0)">On Time</button>
+          <button class="btn warn" onclick="driverSetDelay('delayed', 5)">+5 min</button>
+          <button class="btn warn" onclick="driverSetDelay('delayed', 10)">+10 min</button>
+          <button class="btn warn" onclick="driverSetDelay('delayed', 15)">+15 min</button>
+          <button class="btn warn" onclick="driverSetDelay('delayed', 20)">+20 min</button>
+          <button class="btn warn" onclick="driverSetDelay('delayed', 30)">+30 min</button>
+        </div>
+      </div>
+      <div id="drvResult" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- ADMIN TAB -->
+    <section id="tab-admin" class="card hidden">
+      <h2 style="margin-top:0;">Transport Head Panel</h2>
+      <div class="grid2">
+        <div>
+          <label>Admin Username</label>
+          <input id="admUser" value="admin" />
+        </div>
+        <div>
+          <label>Admin Password</label>
+          <input id="admPass" type="password" placeholder="Enter admin password" />
+        </div>
+      </div>
+      <button class="btn" onclick="adminLogin()">Login as Transport Head</button>
+
+      <div id="admControls" class="hidden" style="margin-top:18px; border-top:1px solid #d9e2ec; padding-top:14px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn sec" onclick="admLoad('/api/admin/students')">View Students</button>
+          <button class="btn sec" onclick="admLoad('/api/admin/audit-logs')">View Audit Logs</button>
+          <button class="btn sec" onclick="admLoad('/api/admin/reports/export?type=delays')">Delay Report</button>
+          <button class="btn sec" onclick="admLoad('/api/admin/reports/export?type=journeys')">Journey Report</button>
+        </div>
+      </div>
+      <div id="admResult" style="margin-top:14px;"></div>
+    </section>
+  </div>
+
+  <script>
+    let stuToken = null, drvToken = null, admToken = null;
+
+    function showTab(name, btn) {
+      document.querySelectorAll('section[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      btn.classList.add('active');
+    }
+
+    async function api(method, path, body, token) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    function showJson(id, obj) {
+      document.getElementById(id).innerHTML = `<pre>${JSON.stringify(obj, null, 2)}</pre>`;
+    }
+
+    async function requestStudentOtp() {
+      const r = await api('POST', '/api/student/otp/request', { mobile: document.getElementById('stuMobile').value });
+      if (r.ok && r.data.devOtp) document.getElementById('stuOtp').value = r.data.devOtp;
+      showJson('stuResult', r);
+    }
+
+    async function verifyStudentOtp() {
+      const r = await api('POST', '/api/student/otp/verify', {
+        mobile: document.getElementById('stuMobile').value,
+        otp: document.getElementById('stuOtp').value
+      });
+      if (r.ok) {
+        stuToken = r.data.token;
+        const track = await api('GET', '/api/student/track', null, stuToken);
+        const h = track.data.gpsHealth || { state: 'connection_lost', label: 'Unknown' };
+        document.getElementById('stuResult').innerHTML =
+          `<p><strong>Assigned Bus:</strong> ${track.data.bus.id} &nbsp; <span class="badge ${h.state}">${h.label}</span></p>` +
+          `<pre>${JSON.stringify(track.data, null, 2)}</pre>`;
+      } else {
+        showJson('stuResult', r);
+      }
+    }
+
+    async function requestDriverOtp() {
+      const r = await api('POST', '/api/driver/otp/request', { mobile: document.getElementById('drvMobile').value });
+      if (r.ok && r.data.devOtp) document.getElementById('drvOtp').value = r.data.devOtp;
+      showJson('drvResult', r);
+    }
+
+    async function verifyDriverOtp() {
+      const r = await api('POST', '/api/driver/otp/verify', {
+        mobile: document.getElementById('drvMobile').value,
+        otp: document.getElementById('drvOtp').value
+      });
+      if (r.ok) {
+        drvToken = r.data.token;
+        document.getElementById('drvControls').classList.remove('hidden');
+        const buses = await api('GET', '/api/buses');
+        const sel = document.getElementById('drvBusSelect');
+        sel.innerHTML = (buses.data || []).map(b => `<option value="${b.id}">${b.id} — ${b.label || ''}</option>`).join('');
+      }
+      showJson('drvResult', r);
+    }
+
+    async function driverStartJourney() {
+      const busId = document.getElementById('drvBusSelect').value;
+      showJson('drvResult', await api('POST', '/api/driver/journey/start', { busId }, drvToken));
+    }
+
+    async function driverStopJourney() {
+      const busId = document.getElementById('drvBusSelect').value;
+      showJson('drvResult', await api('POST', '/api/driver/journey/stop', { busId }, drvToken));
+    }
+
+    async function driverSetDelay(status, delayMin) {
+      const busId = document.getElementById('drvBusSelect').value;
+      showJson('drvResult', await api('POST', '/api/driver/status', { busId, status, delayMin }, drvToken));
+    }
+
+    async function adminLogin() {
+      const r = await api('POST', '/api/admin/login', {
+        username: document.getElementById('admUser').value,
+        password: document.getElementById('admPass').value
+      });
+      if (r.ok) {
+        admToken = r.data.token;
+        document.getElementById('admControls').classList.remove('hidden');
+      }
+      showJson('admResult', r);
+    }
+
+    async function admLoad(path) {
+      showJson('admResult', await api('GET', path, null, admToken));
+    }
+  </script>
+</body>
+</html>

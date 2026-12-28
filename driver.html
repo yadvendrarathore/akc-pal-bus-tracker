@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Driver Panel | College Bus Tracker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <a href="index.html" class="header-brand">
+      <span class="logo">&#128652;</span>
+      <div>
+        <h1>Driver Panel</h1>
+        <p>Live GPS Sharing</p>
+      </div>
+    </a>
+    <a href="index.html" class="header-link">Home</a>
+  </header>
+
+  <main class="container">
+    <div id="modeBanner" class="mode-banner">Loading...</div>
+
+    <!-- Login Screen -->
+    <section id="loginCard" class="card auth-card">
+      <h2 style="font-size:1.3rem; color:var(--primary-dark); margin-bottom:6px;">Driver Login</h2>
+      <p class="bus-item-sub" style="margin-bottom:16px;">
+        Enter the driver password to start sharing live bus location.
+      </p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="driverPassword">Password</label>
+          <input type="password" id="driverPassword" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Login to Dashboard</button>
+        <div id="loginError" class="error-msg"></div>
+      </form>
+          </section>
+
+    <!-- Driver Dashboard -->
+    <section id="dashboardCard" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <h2 style="font-size:1.15rem; color:var(--primary-dark);">Trip Controls</h2>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="tripStateBadge" class="badge badge-stopped">Not Sharing</span>
+            <button id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="driverBusSelect">Select Your Bus</label>
+          <select id="driverBusSelect"></select>
+        </div>
+
+        <div class="btn-row">
+          <button id="startTripBtn" class="btn btn-success">&#9654; START TRIP</button>
+          <button id="stopTripBtn" class="btn btn-danger" disabled>&#9632; STOP TRIP</button>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label>Trip Status</label>
+          <div class="status-btn-row">
+            <button type="button" class="status-choice" data-status="On Time">On Time</button>
+            <button type="button" class="status-choice" data-status="Delayed">Delayed</button>
+            <button type="button" class="status-choice" data-status="Breakdown">Breakdown</button>
+          </div>
+        </div>
+
+        <div class="info-grid" style="grid-template-columns:1fr 1fr; margin-top:14px;">
+          <div class="info-box">
+            <span class="label">Current GPS</span>
+            <span id="gpsInfo" class="value">—</span>
+          </div>
+          <div class="info-box">
+            <span class="label">Last Sync</span>
+            <span id="lastSentInfo" class="value">Not started</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1rem; color:var(--primary-dark); margin-bottom:10px;">Your Live Location</h3>
+        <div id="driverMap" class="map-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Keep this page open while driving so students see live updates every 3&ndash;5 seconds.
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script src="js/data.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/driver.js"></script>
+</body>
+</html>
